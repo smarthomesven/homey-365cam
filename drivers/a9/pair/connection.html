@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      .error {
+        color: red;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <fieldset class="homey-form-fieldset">
+      <legend class="homey-form-legend">365Cam</legend>
+      <p>Enter your camera ID and password. You can find the ID in the 365Cam mobile app next to the camera name (e.g. DGOC123456ABCDE)</p>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="camid" data-i18n="pair.camid">Camera ID</label>
+        <input class="homey-form-input" id="camid" type="text" value="" />
+        <p id="noemail" style="display: none;" class="error" data-i18n="pair.nocamid"></p>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="password" data-i18n="pair.password">Password</label>
+        <input class="homey-form-input" id="password" type="password" value="" />
+      </div>
+      <p>The default password is 6666. Leave blank to use default.</p>
+    </fieldset>
+    <p id="failed" style="display: none;" class="error" data-i18n="pair.failed">Something went wrong, did you enter the correct ID and password?</p>
+    <p id="invalid" style="display: none;" class="error" data-i18n="pair.invalid">Invalid credentials</p>
+    <button id="save" class="homey-button-primary-full" data-i18n="pair.save">Save</button>
+    <script type="text/javascript">
+      const idElement = document.getElementById('camid');
+      const passwordElement = document.getElementById('password');
+      const errorElement = document.getElementById('failed');
+      const invalidElement = document.getElementById('invalid');
+      const noIdElement = document.getElementById('noemail');
+      const saveElement = document.getElementById('save');
+        saveElement.addEventListener("click", function (e) {
+          errorElement.style.display = 'none';
+          invalidElement.style.display = 'none';
+          noIdElement.style.display = 'none';
+          setSaving();
+          if (!idElement.value) {
+            noIdElement.style.display = 'block';
+            setSave();
+            return;
+          }
+          if (!passwordElement.value) {
+            passwordElement.value = '6666';
+          }
+          const id = idElement.value;
+          const password = passwordElement.value;
+          Homey.emit("login", { camid: id, password: password  }).then(function (result) {
+            if (result.success === false) {
+              if (result.error === "INVALID") {
+                setSave();
+                invalidElement.style.display = 'block';
+                return;
+              } else {
+                errorElement.style.display = 'block';
+                setSave();
+              }
+            }
+          });
+        });
+        function setSave() {
+          saveElement.className = 'homey-button-primary-full';
+          saveElement.textContent = Homey.__('pair.save');
+          idElement.disabled = false;
+          passwordElement.disabled = false;
+        }
+
+        function setSaving() {
+          saveElement.className = 'homey-button-primary-full is-loading';
+          saveElement.textContent = Homey.__('pair.saving');
+          idElement.disabled = true;
+          passwordElement.disabled = true;
+        }
+    </script>
+  </body>
+</html>
